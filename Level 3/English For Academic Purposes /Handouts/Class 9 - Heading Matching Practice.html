@@ -1,0 +1,887 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>EAP 2.0 Reading Review — Task 1: Paragraph Heading Matching</title>
+<style>
+  :root {
+    --bg-app: #f1f5f9;
+    --bg-panel: #ffffff;
+    --header-bg: #0f172a;
+    --header-text: #f8fafc;
+    --accent: #0f766e;
+    --accent-light: #ccfbf1;
+    --accent-dark: #115e59;
+    --border: #cbd5e1;
+    --text-main: #1e293b;
+    --text-muted: #475569;
+    --success-bg: #dcfce7;
+    --success-border: #16a34a;
+    --success-text: #14532d;
+    --danger-bg: #fee2e2;
+    --danger-border: #dc2626;
+    --danger-text: #7f1d1d;
+    --warn-bg: #fef3c7;
+    --warn-border: #d97706;
+    --warn-text: #78350f;
+    --highlight-yellow: #fef08a;
+  }
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+  }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    background-color: var(--bg-app);
+    color: var(--text-main);
+    height: 100vh;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+
+  /* Top CD-Style Exam Bar */
+  header {
+    background: var(--header-bg);
+    color: var(--header-text);
+    padding: 12px 24px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-bottom: 3px solid var(--accent);
+    flex-shrink: 0;
+  }
+
+  .exam-meta h1 {
+    font-size: 1.05rem;
+    font-weight: 700;
+    letter-spacing: 0.3px;
+  }
+
+  .exam-meta p {
+    font-size: 0.8rem;
+    color: #94a3b8;
+    margin-top: 2px;
+  }
+
+  .toolbar {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+  }
+
+  button {
+    border: none;
+    border-radius: 6px;
+    padding: 8px 14px;
+    font-size: 0.85rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.15s ease;
+  }
+
+  .btn-primary {
+    background: var(--accent);
+    color: #ffffff;
+  }
+  .btn-primary:hover {
+    background: var(--accent-dark);
+  }
+
+  .btn-secondary {
+    background: #334155;
+    color: #f8fafc;
+  }
+  .btn-secondary:hover {
+    background: #475569;
+  }
+
+  .btn-outline {
+    background: transparent;
+    border: 1px solid #64748b;
+    color: #e2e8f0;
+  }
+  .btn-outline:hover {
+    background: #1e293b;
+  }
+
+  /* Sub-bar Instructions */
+  .instruction-bar {
+    background: #e2e8f0;
+    padding: 8px 24px;
+    font-size: 0.85rem;
+    color: #1e293b;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-shrink: 0;
+  }
+
+  .score-badge {
+    font-weight: 700;
+    padding: 4px 12px;
+    border-radius: 999px;
+    background: #cbd5e1;
+    color: #0f172a;
+    font-size: 0.82rem;
+  }
+
+  /* Split-Screen Container */
+  .split-container {
+    display: flex;
+    flex: 1;
+    overflow: hidden;
+    position: relative;
+  }
+
+  .pane {
+    height: 100%;
+    overflow-y: auto;
+    padding: 24px 28px;
+    background: var(--bg-panel);
+  }
+
+  .left-pane {
+    width: 52%;
+    border-right: 4px solid #cbd5e1;
+  }
+
+  .right-pane {
+    width: 48%;
+    background: #f8fafc;
+  }
+
+  /* Left Pane Typography */
+  .passage-label {
+    text-transform: uppercase;
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 1px;
+    color: var(--accent);
+    margin-bottom: 4px;
+  }
+
+  .passage-title {
+    font-size: 1.55rem;
+    font-weight: 800;
+    color: #0f172a;
+    margin-bottom: 6px;
+  }
+
+  .passage-subtitle {
+    font-style: italic;
+    color: var(--text-muted);
+    font-size: 0.95rem;
+    margin-bottom: 20px;
+    padding-bottom: 14px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .para-block {
+    margin-bottom: 18px;
+    padding: 14px 16px;
+    border-radius: 8px;
+    border: 1px solid transparent;
+    transition: all 0.2s ease;
+    line-height: 1.68;
+    font-size: 0.98rem;
+  }
+
+  .para-block.active-para {
+    background: #f0fdfa;
+    border-color: var(--accent);
+    box-shadow: 0 2px 8px rgba(15, 118, 110, 0.08);
+  }
+
+  .para-num {
+    display: inline-block;
+    background: #0f172a;
+    color: #ffffff;
+    font-weight: 700;
+    font-size: 0.8rem;
+    padding: 2px 8px;
+    border-radius: 4px;
+    margin-right: 8px;
+    vertical-align: middle;
+  }
+
+  .evidence-highlight {
+    background-color: transparent;
+    transition: background-color 0.25s ease;
+    border-radius: 3px;
+    padding: 0 2px;
+  }
+
+  body.show-evidence .evidence-highlight {
+    background-color: var(--highlight-yellow);
+    font-weight: 500;
+  }
+
+  .extra-paras-toggle {
+    margin-top: 20px;
+    padding-top: 16px;
+    border-top: 1px dashed var(--border);
+  }
+
+  .extra-paras {
+    display: none;
+    margin-top: 16px;
+    opacity: 0.85;
+  }
+  .extra-paras.visible {
+    display: block;
+  }
+
+  /* Right Pane Headings Bank & Question Rows */
+  .section-card {
+    background: #ffffff;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 18px;
+    margin-bottom: 20px;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+  }
+
+  .section-card h2 {
+    font-size: 1rem;
+    font-weight: 700;
+    color: #0f172a;
+    margin-bottom: 12px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  .headings-list {
+    list-style: none;
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 8px;
+  }
+
+  .heading-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 8px 12px;
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 6px;
+    font-size: 0.92rem;
+    transition: all 0.15s ease;
+  }
+
+  .heading-item.used-heading {
+    text-decoration: line-through;
+    color: #94a3b8;
+    background: #f1f5f9;
+  }
+
+  .heading-code {
+    font-weight: 700;
+    color: var(--accent-dark);
+    background: var(--accent-light);
+    padding: 2px 8px;
+    border-radius: 4px;
+    min-width: 28px;
+    text-align: center;
+    font-size: 0.85rem;
+  }
+
+  /* Matching Question Cards */
+  .question-card {
+    background: #ffffff;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 16px;
+    margin-bottom: 14px;
+    transition: border-color 0.2s;
+  }
+
+  .question-card:hover {
+    border-color: #94a3b8;
+  }
+
+  .question-card.is-correct {
+    border-left: 5px solid var(--success-border);
+  }
+
+  .question-card.is-wrong {
+    border-left: 5px solid var(--danger-border);
+  }
+
+  .q-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+
+  .q-label {
+    font-weight: 700;
+    font-size: 0.95rem;
+    color: #0f172a;
+    cursor: pointer;
+  }
+
+  .q-label:hover {
+    color: var(--accent);
+    text-decoration: underline;
+  }
+
+  select.heading-select {
+    flex: 1;
+    min-width: 240px;
+    padding: 8px 10px;
+    border-radius: 6px;
+    border: 1px solid #94a3b8;
+    font-size: 0.9rem;
+    background: #ffffff;
+    color: #0f172a;
+    cursor: pointer;
+  }
+
+  .status-pill {
+    font-size: 0.78rem;
+    font-weight: 700;
+    padding: 3px 9px;
+    border-radius: 4px;
+    display: none;
+  }
+
+  .status-pill.correct {
+    display: inline-block;
+    background: var(--success-bg);
+    color: var(--success-text);
+  }
+
+  .status-pill.wrong {
+    display: inline-block;
+    background: var(--danger-bg);
+    color: var(--danger-text);
+  }
+
+  /* Detailed Solution Breakdown Box */
+  .analysis-box {
+    display: none;
+    margin-top: 14px;
+    padding-top: 14px;
+    border-top: 1px solid #e2e8f0;
+    font-size: 0.88rem;
+    line-height: 1.55;
+  }
+
+  .analysis-box.open {
+    display: block;
+  }
+
+  .ans-right {
+    background: var(--success-bg);
+    border: 1px solid #bbf7d0;
+    color: var(--success-text);
+    padding: 10px 12px;
+    border-radius: 6px;
+    margin-bottom: 10px;
+  }
+
+  .ans-why-right {
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    padding: 10px 12px;
+    border-radius: 6px;
+    margin-bottom: 10px;
+  }
+
+  .ans-distractors {
+    background: var(--warn-bg);
+    border: 1px solid #fde68a;
+    color: var(--warn-text);
+    padding: 10px 12px;
+    border-radius: 6px;
+  }
+
+  .analysis-title {
+    font-weight: 700;
+    display: block;
+    margin-bottom: 4px;
+    text-transform: uppercase;
+    font-size: 0.75rem;
+    letter-spacing: 0.4px;
+  }
+
+  .distractor-list {
+    margin-left: 18px;
+    margin-top: 4px;
+  }
+
+  .distractor-list li {
+    margin-bottom: 6px;
+  }
+
+  .toggle-single-btn {
+    background: #f1f5f9;
+    color: #334155;
+    padding: 5px 10px;
+    font-size: 0.78rem;
+    border: 1px solid #cbd5e1;
+  }
+  .toggle-single-btn:hover {
+    background: #e2e8f0;
+  }
+
+  /* Unused Headings Summary Card */
+  .unused-summary {
+    display: none;
+    background: #fffbeb;
+    border: 1px solid #fcd34d;
+    border-radius: 10px;
+    padding: 16px;
+    margin-top: 18px;
+    font-size: 0.88rem;
+    line-height: 1.55;
+  }
+  .unused-summary.open {
+    display: block;
+  }
+  .unused-summary h3 {
+    color: #92400e;
+    font-size: 0.95rem;
+    margin-bottom: 8px;
+  }
+
+  @media (max-width: 900px) {
+    body {
+      height: auto;
+      overflow: auto;
+    }
+    .split-container {
+      flex-direction: column;
+      overflow: visible;
+    }
+    .left-pane, .right-pane {
+      width: 100%;
+      height: auto;
+      border-right: none;
+      border-bottom: 4px solid #cbd5e1;
+    }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="exam-meta">
+    <h1>NCC Education EAP 2.0 (Autumn 2024) — Reading Text 1 Review</h1>
+    <p>Task 1: Paragraph Heading Matching (Questions 1–7) • CD-Style Side-by-Side Analysis</p>
+  </div>
+  <div class="toolbar">
+    <button class="btn-outline" id="toggleEvidenceBtn" onclick="toggleEvidence()">Highlight Text Clues</button>
+    <button class="btn-secondary" onclick="checkAnswers()">Check Answers</button>
+    <button class="btn-primary" id="revealAllBtn" onclick="toggleAllExplanations()">Show Full Solution &amp; Distractor Analysis</button>
+    <button class="btn-outline" onclick="resetQuiz()">Reset</button>
+  </div>
+</header>
+
+<div class="instruction-bar">
+  <span><strong>Task 1 Instructions:</strong> Match paragraphs <strong>1 to 7</strong> with headings <strong>(a) to (i)</strong>. Two headings are extra distractors. Click any paragraph number on the right to jump to it on the left.</span>
+  <span class="score-badge" id="scoreBadge">Score: — / 7</span>
+</div>
+
+<div class="split-container">
+  <!-- LEFT PANE: READING TEXT -->
+  <div class="pane left-pane" id="leftPane">
+    <div class="passage-label">Reading Text 1</div>
+    <h2 class="passage-title">How music heals</h2>
+    <p class="passage-subtitle">Neuroscientific research can help us to understand the therapeutic effects of music, as Leigh Riby explains</p>
+
+    <div class="para-block" id="para-1">
+      <span class="para-num">1</span>
+      <span class="evidence-highlight">There is a renewed fascination with the memory-stimulating and healing powers of music, which can primarily be attributed to recent breakthroughs in neuroscientific research.</span> The research has substantiated music's therapeutic properties, such as emotional regulation and brain re-engagement, which has led to a growing integration of music therapy with conventional mental health treatments.
+    </div>
+
+    <div class="para-block" id="para-2">
+      <span class="para-num">2</span>
+      <span class="evidence-highlight">Musical interventions have already been shown to help people with cancer, chronic pain and depression. The debilitating consequences of stress, such as elevated blood pressure and muscle tension, can also be alleviated through music.</span>
+    </div>
+
+    <div class="para-block" id="para-3">
+      <span class="para-num">3</span>
+      As both a longtime music fan and neuroscientist, <span class="evidence-highlight">I believe music has a special status among the arts, because of the breadth and depth of its impact on people.</span> Autobiographical memory retrieval is one of the critical aspects of the power of music, encouraging often highly personal recollections of past experiences. We can all recount an instance when a tune has transported us back in time, rekindling recollections and stirring our emotions. Enhanced recollection can also occur in dementia patients, for whom the transformative impact of music therapy sometimes opens a floodgate of memories.
+    </div>
+
+    <div class="para-block" id="para-4">
+      <span class="para-num">4</span>
+      In our laboratory at Northumbria University, we aim to harness these recent advances in neuroscience to deepen our understanding of the intricate connection between music, the brain and mental wellbeing. <span class="evidence-highlight">We want to answer specific questions, such as why sad or bittersweet music plays a unique therapeutic role for some people, and which parts of the brain it 'touches'.</span>
+    </div>
+
+    <div class="para-block" id="para-5">
+      <span class="para-num">5</span>
+      Advanced research tools, such as high-density electroencephalogram (EEG) monitors, enable us to record how the regions of the brain 'talk 'to each other in real time, as someone listens to a song or symphony. <span class="evidence-highlight">The brain's regions are stimulated by different aspects of the music, such as its emotional content, melodic structure, lyrics and rhythmic patterns.</span>
+    </div>
+
+    <div class="para-block" id="para-6">
+      <span class="para-num">6</span>
+      <span class="evidence-highlight">Of course, everyone's response to music is individual, so we also ask our study participants to describe how a particular piece of music makes them feel</span>, including its ability to encourage profound introspection and evoke meaningful memories.
+    </div>
+
+    <div class="para-block" id="para-7">
+      <span class="para-num">7</span>
+      Throughout history, many cultures have embraced the healing powers of music. <span class="evidence-highlight">Music's origins predate aspects of language and rational thinking. Its origins can be traced back to the Palaeolithic period, more than 10,000 years ago</span>, when early humans used music for communication and emotional expression. Archaeological finds include ancient bone flutes and percussion instruments made from bones and stones, markings noting the most acoustically resonant place within a cave and cave paintings depicting musical gatherings.
+    </div>
+
+    <div class="extra-paras-toggle">
+      <button class="toggle-single-btn" onclick="toggleExtraParas()">Show/Hide Remaining Passage (Paragraphs 8–14 for Reference)</button>
+      <div class="extra-paras" id="extraParas">
+        <div class="para-block"><span class="para-num">8</span> Music in the subsequent Neolithic period went through significant development. Excavations have revealed various musical instruments, including harps and complex percussion instruments, highlighting music's growing importance in religious ceremonies and social gatherings during this period, alongside the emergence of rudimentary forms of music notation, evident in clay tablets from ancient Mesopotamia.</div>
+        <div class="para-block"><span class="para-num">9</span> The Greek philosophers Plato and Aristotle both recognised music's central role in the human experience. Aristotle, for example, said that '... music has a power of forming the character, and should therefore be introduced into the education of the young'.</div>
+        <div class="para-block"><span class="para-num">10</span> Ancient Egyptians incorporated music into their religious ceremonies, considering it a therapeutic force. Native American tribes, such as the Navajo, used music and dance in their healing rituals, relying on drumming and chanting to promote physical and spiritual wellbeing. In traditional Chinese medicine, specific musical tones and rhythms were believed to balance the body's energy (qi) and enhance health.</div>
+        <div class="para-block"><span class="para-num">11</span> During the Middle Ages and the Renaissance, the Christian church was pivotal in popularising 'music for the masses'. Congregational hymn singing allowed worshippers to engage in communal music during church services. The shared musical expression was a powerful medium for religious devotion and teaching, allowing a largely non-literate population to connect with their faith through melody and lyrics. Communal singing is not only a cultural and religious tradition, but has also been recognised as a therapeutic experience.</div>
+        <div class="para-block"><span class="para-num">12</span> We are now beginning to identify two core elements of music therapy: emotional regulation and the powerful link to personal, autobiographical memories. Our ongoing research is concentrated on unravelling the intricate interactions between these essential elements and the specific brain regions responsible for the observed effects.</div>
+        <div class="para-block"><span class="para-num">13</span> Of course, the impact of music therapy extends beyond these new developments in neuroscience. The sheer pleasure of listening to music, the emotional connection it fosters and the comfort it provides transcend scientific measurement. Music speaks to the core of our human experience, in a way that cannot easily be defined or documented.</div>
+        <div class="para-block"><span class="para-num">14</span> Or, as one of our study participants put it: 'Music is like that reliable friend who never lets me down. When I'm low, it lifts me up with its sweet melody. In chaos, it calms with a soothing rhythm. It's not just in my head; it's a soul-stirring [magic]. Music has no boundaries — one day it will effortlessly pick me up from the bottom, and the next it can enhance every single moment of the activity I'm engaged in.'</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- RIGHT PANE: HEADINGS & INTERACTIVE REVIEW -->
+  <div class="pane right-pane" id="rightPane">
+    <!-- Headings List -->
+    <div class="section-card">
+      <h2>
+        <span>List of Headings (a – i)</span>
+        <span style="font-size:0.78rem; font-weight:500; color:#64748b;">Auto-strikes selected headings</span>
+      </h2>
+      <ul class="headings-list" id="headingsList">
+        <li class="heading-item" data-code="a"><span class="heading-code">a</span> Responses to parts of a song.</li>
+        <li class="heading-item" data-code="b"><span class="heading-code">b</span> Different to other art forms.</li>
+        <li class="heading-item" data-code="c"><span class="heading-code">c</span> Music's roots.</li>
+        <li class="heading-item" data-code="d"><span class="heading-code">d</span> Personal reactions.</li>
+        <li class="heading-item" data-code="e"><span class="heading-code">e</span> Music's curative effects rediscovered.</li>
+        <li class="heading-item" data-code="f"><span class="heading-code">f</span> Better than a doctor.</li>
+        <li class="heading-item" data-code="g"><span class="heading-code">g</span> Health issues helped by music.</li>
+        <li class="heading-item" data-code="h"><span class="heading-code">h</span> Playing music with a bone.</li>
+        <li class="heading-item" data-code="i"><span class="heading-code">i</span> The effects of specific genres.</li>
+      </ul>
+    </div>
+
+    <!-- Questions Container -->
+    <div id="questionsContainer"></div>
+
+    <!-- Unused Distractors Analysis -->
+    <div class="unused-summary" id="unusedSummary">
+      <h3>Why the Two Unused Headings Are Pure Distractors</h3>
+      <ul class="distractor-list">
+        <li><strong>f) Better than a doctor:</strong> Classic <em>qualifier/exaggeration trap</em>. Paragraph 1 states music therapy is being integrated <em>with</em> conventional mental health treatments—not replacing or outperforming doctors.</li>
+        <li><strong>h) Playing music with a bone:</strong> Classic <em>narrow-detail / copied-word trap</em>. Paragraph 7 mentions "ancient bone flutes" as one archaeological example among cave paintings and stone percussion, not as the main topic of the paragraph.</li>
+      </ul>
+    </div>
+  </div>
+</div>
+
+<script>
+  const headingsMap = {
+    a: "a) Responses to parts of a song.",
+    b: "b) Different to other art forms.",
+    c: "c) Music's roots.",
+    d: "d) Personal reactions.",
+    e: "e) Music's curative effects rediscovered.",
+    f: "f) Better than a doctor.",
+    g: "g) Health issues helped by music.",
+    h: "h) Playing music with a bone.",
+    i: "i) The effects of specific genres."
+  };
+
+  const reviewData = [
+    {
+      para: 1,
+      correct: "e",
+      whyRight: "The opening sentence establishes the central idea: there is a 'renewed fascination' (= rediscovered) with music's 'healing powers' (= curative effects), driven by recent neuroscientific breakthroughs and its integration into mental health treatment.",
+      distractors: [
+        {
+          code: "f",
+          label: "f) Better than a doctor.",
+          reason: "Scope & exaggeration distortion. The paragraph says music therapy is being integrated <em>with</em> conventional mental health treatments—never that it is superior to medical doctors."
+        },
+        {
+          code: "g",
+          label: "g) Health issues helped by music.",
+          reason: "Too broad/premature here. Paragraph 1 introduces the general revival of therapeutic research, whereas specific medical conditions (cancer, chronic pain, depression) are not listed until Paragraph 2."
+        }
+      ]
+    },
+    {
+      para: 2,
+      correct: "g",
+      whyRight: "The entire short paragraph catalogues specific medical and psychological conditions improved by musical interventions: cancer, chronic pain, depression, and physical symptoms of stress (high blood pressure, muscle tension).",
+      distractors: [
+        {
+          code: "e",
+          label: "e) Music's curative effects rediscovered.",
+          reason: "Misses the paragraph's focus. Paragraph 2 does not discuss <em>renewed interest</em> or <em>new discoveries</em>; it simply lists concrete health conditions ('already been shown to help')."
+        },
+        {
+          code: "f",
+          label: "f) Better than a doctor.",
+          reason: "False comparison. Saying music helps alleviate symptoms does not imply it replaces physicians."
+        }
+      ]
+    },
+    {
+      para: 3,
+      correct: "b",
+      whyRight: "The topic sentence directly states that music holds 'a special status among the arts, because of the breadth and depth of its impact on people,' and then explains why through its unique power over autobiographical memory.",
+      distractors: [
+        {
+          code: "d",
+          label: "d) Personal reactions.",
+          reason: "Narrow-detail trap. The paragraph mentions 'personal recollections' and 'stirring our emotions' only as supporting evidence to prove why music stands apart from other art forms. Individual participant reactions are the focus of Paragraph 6."
+        },
+        {
+          code: "g",
+          label: "g) Health issues helped by music.",
+          reason: "Example trap. Dementia patients are mentioned in the final sentence as one illustration of memory retrieval, not as the main topic of the paragraph."
+        }
+      ]
+    },
+    {
+      para: 4,
+      correct: "i",
+      whyRight: "After stating their lab's general goal, the author specifies their key research question: investigating 'why sad or bittersweet music plays a unique therapeutic role'—which directly paraphrases the effects of a specific type/genre of music.",
+      distractors: [
+        {
+          code: "a",
+          label: "a) Responses to parts of a song.",
+          reason: "Adjacent-paragraph confusion. Paragraph 4 asks about whole emotional categories ('sad or bittersweet music'), whereas Paragraph 5 breaks down individual components of a track (melody, lyrics, rhythm)."
+        },
+        {
+          code: "d",
+          label: "d) Personal reactions.",
+          reason: "Too vague and misses the core focus. While 'for some people' appears, the paragraph is about lab questions regarding specific types of music and brain regions, not subjective participant descriptions (Paragraph 6)."
+        }
+      ]
+    },
+    {
+      para: 5,
+      correct: "a",
+      whyRight: "The paragraph explains how EEG monitors track brain regions reacting in real time to distinct musical components: 'emotional content, melodic structure, lyrics and rhythmic patterns' (= parts of a song).",
+      distractors: [
+        {
+          code: "i",
+          label: "i) The effects of specific genres.",
+          reason: "Category error. 'Melodic structure, lyrics and rhythmic patterns' are structural elements within a song or symphony, not musical genres (like jazz, classical, or sad music)."
+        },
+        {
+          code: "d",
+          label: "d) Personal reactions.",
+          reason: "Wrong level of analysis. Paragraph 5 measures involuntary neurological brain-region stimulation via EEG, whereas Paragraph 6 shifts to conscious, personal feelings."
+        }
+      ]
+    },
+    {
+      para: 6,
+      correct: "d",
+      whyRight: "The paragraph pivots immediately with 'everyone's response to music is individual' (= personal reactions) and describes asking participants how a piece makes them feel, introspect, and recall memories.",
+      distractors: [
+        {
+          code: "a",
+          label: "a) Responses to parts of a song.",
+          reason: "Scope mismatch. Paragraph 6 refers to 'a particular piece of music' as a whole and subjective emotional introspection, not isolated components like rhythm or lyrics."
+        },
+        {
+          code: "b",
+          label: "b) Different to other art forms.",
+          reason: "No comparison to other arts appears anywhere in Paragraph 6."
+        }
+      ]
+    },
+    {
+      para: 7,
+      correct: "c",
+      whyRight: "The paragraph traces the earliest beginnings of music ('Music's origins predate... Its origins can be traced back to the Palaeolithic period, more than 10,000 years ago'), directly matching 'Music's roots.'",
+      distractors: [
+        {
+          code: "h",
+          label: "h) Playing music with a bone.",
+          reason: "Classic copied-word / narrow-detail distractor. 'Ancient bone flutes' is just one item in a list of archaeological evidence (alongside stone percussion, cave resonance markings, and cave paintings) supporting the broader topic of music's prehistoric origins."
+        }
+      ]
+    }
+  ];
+
+  const questionsContainer = document.getElementById("questionsContainer");
+
+  function renderQuestions() {
+    questionsContainer.innerHTML = "";
+    reviewData.forEach((item) => {
+      const card = document.createElement("div");
+      card.className = "question-card";
+      card.id = `q-card-${item.para}`;
+
+      let optionsHtml = `<option value="">-- Select Heading for Paragraph ${item.para} --</option>`;
+      Object.entries(headingsMap).forEach(([code, text]) => {
+        optionsHtml += `<option value="${code}">${text}</option>`;
+      });
+
+      const distractorsHtml = item.distractors
+        .map(d => `<li><strong>${d.label}</strong> — ${d.reason}</li>`)
+        .join("");
+
+      card.innerHTML = `
+        <div class="q-header">
+          <span class="q-label" onclick="focusParagraph(${item.para})" title="Click to highlight Paragraph ${item.para} on the left">
+            Question ${item.para} (Paragraph ${item.para})
+          </span>
+          <select class="heading-select" id="select-${item.para}" onchange="handleSelectionChange(${item.para})">
+            ${optionsHtml}
+          </select>
+          <span class="status-pill" id="status-${item.para}"></span>
+          <button class="toggle-single-btn" onclick="toggleSingleExplanation(${item.para})">Explain</button>
+        </div>
+        <div class="analysis-box" id="analysis-${item.para}">
+          <div class="ans-right">
+            <span class="analysis-title">Correct Answer</span>
+            <strong>${headingsMap[item.correct]}</strong>
+          </div>
+          <div class="ans-why-right">
+            <span class="analysis-title">Why It Is Right</span>
+            ${item.whyRight}
+          </div>
+          <div class="ans-distractors">
+            <span class="analysis-title">Plausible Distractors &amp; Why They Are Wrong</span>
+            <ul class="distractor-list">${distractorsHtml}</ul>
+          </div>
+        </div>
+      `;
+      questionsContainer.appendChild(card);
+    });
+  }
+
+  function focusParagraph(paraNum) {
+    document.querySelectorAll(".para-block").forEach(el => el.classList.remove("active-para"));
+    const target = document.getElementById(`para-${paraNum}`);
+    if (target) {
+      target.classList.add("active-para");
+      target.scrollIntoView({ behavior: "smooth", block: "center" });
+    }
+  }
+
+  function handleSelectionChange(paraNum) {
+    focusParagraph(paraNum);
+    updateUsedHeadings();
+  }
+
+  function updateUsedHeadings() {
+    const selectedValues = new Set();
+    reviewData.forEach(item => {
+      const val = document.getElementById(`select-${item.para}`).value;
+      if (val) selectedValues.add(val);
+    });
+
+    document.querySelectorAll(".heading-item").forEach(li => {
+      const code = li.getAttribute("data-code");
+      if (selectedValues.has(code)) {
+        li.classList.add("used-heading");
+      } else {
+        li.classList.remove("used-heading");
+      }
+    });
+  }
+
+  function checkAnswers() {
+    let score = 0;
+    reviewData.forEach(item => {
+      const select = document.getElementById(`select-${item.para}`);
+      const card = document.getElementById(`q-card-${item.para}`);
+      const pill = document.getElementById(`status-${item.para}`);
+      const userVal = select.value;
+
+      card.classList.remove("is-correct", "is-wrong");
+      pill.classList.remove("correct", "wrong");
+
+      if (userVal === item.correct) {
+        score++;
+        card.classList.add("is-correct");
+        pill.classList.add("correct");
+        pill.textContent = "Correct";
+      } else {
+        card.classList.add("is-wrong");
+        pill.classList.add("wrong");
+        pill.textContent = userVal ? `Wrong (Ans: ${item.correct})` : `Unanswered (Ans: ${item.correct})`;
+      }
+    });
+
+    const badge = document.getElementById("scoreBadge");
+    badge.textContent = `Score: ${score} / 7`;
+    badge.style.background = score === 7 ? "#bbf7d0" : "#fde68a";
+    badge.style.color = "#0f172a";
+  }
+
+  function toggleSingleExplanation(paraNum) {
+    focusParagraph(paraNum);
+    const box = document.getElementById(`analysis-${paraNum}`);
+    box.classList.toggle("open");
+  }
+
+  let allRevealed = false;
+  function toggleAllExplanations() {
+    allRevealed = !allRevealed;
+    document.body.classList.toggle("show-evidence", allRevealed);
+    document.getElementById("toggleEvidenceBtn").textContent = allRevealed ? "Hide Text Clues" : "Highlight Text Clues";
+
+    reviewData.forEach(item => {
+      const box = document.getElementById(`analysis-${item.para}`);
+      const select = document.getElementById(`select-${item.para}`);
+      if (allRevealed) {
+        box.classList.add("open");
+        if (!select.value) {
+          select.value = item.correct;
+        }
+      } else {
+        box.classList.remove("open");
+      }
+    });
+
+    document.getElementById("unusedSummary").classList.toggle("open", allRevealed);
+    document.getElementById("revealAllBtn").textContent = allRevealed
+      ? "Hide Solution & Distractor Analysis"
+      : "Show Full Solution & Distractor Analysis";
+
+    if (allRevealed) {
+      updateUsedHeadings();
+      checkAnswers();
+    }
+  }
+
+  function toggleEvidence() {
+    const isShown = document.body.classList.toggle("show-evidence");
+    document.getElementById("toggleEvidenceBtn").textContent = isShown ? "Hide Text Clues" : "Highlight Text Clues";
+  }
+
+  function toggleExtraParas() {
+    document.getElementById("extraParas").classList.toggle("visible");
+  }
+
+  function resetQuiz() {
+    allRevealed = false;
+    document.body.classList.remove("show-evidence");
+    document.getElementById("toggleEvidenceBtn").textContent = "Highlight Text Clues";
+    document.getElementById("revealAllBtn").textContent = "Show Full Solution & Distractor Analysis";
+    document.getElementById("unusedSummary").classList.remove("open");
+    document.getElementById("scoreBadge").textContent = "Score: — / 7";
+    document.getElementById("scoreBadge").style.background = "#cbd5e1";
+
+    document.querySelectorAll(".para-block").forEach(el => el.classList.remove("active-para"));
+    renderQuestions();
+    updateUsedHeadings();
+  }
+
+  renderQuestions();
+</script>
+</body>
+</html>
